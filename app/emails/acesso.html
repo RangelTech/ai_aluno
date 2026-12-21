@@ -7,6 +7,7 @@
 {% block conteudo %}
 <h1 style="margin:0 0 6px 0;font-size:28px;line-height:1.15;letter-spacing:-0.02em;color:#ffffff;">Oi, {{ nome }}!</h1>
 <p style="margin:0 0 26px 0;font-size:16.5px;line-height:1.6;color:#b9c8e0;">Sua compra de <b style="color:#ffffff;">{{ produto }}</b> foi confirmada e o seu acesso à área do aluno já está liberado.</p>
+{% if loja %}<p style="margin:-14px 0 26px 0;font-size:15px;line-height:1.6;color:#b9c8e0;">Tudo o que você comprou fica em <b style="color:#ffffff;">Minhas compras</b>, para baixar de novo quando quiser.</p>{% endif %}
 
 {% if senha_temporaria %}
 <p style="margin:0 0 10px 0;font-size:13px;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;color:#5eb0ff;">Seus dados de acesso</p>

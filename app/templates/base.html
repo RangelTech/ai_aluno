@@ -8,7 +8,7 @@
 <link rel="icon" href="/static/icon.png" type="image/png">
 <link rel="apple-touch-icon" href="/static/apple-icon.png">
 <meta name="theme-color" content="#04070d">
-<link rel="stylesheet" href="/static/app.css?v=2">
+<link rel="stylesheet" href="/static/app.css?v=3">
 </head>
 <body>
 {% if user %}
@@ -19,6 +19,7 @@
     <a href="/cursos" class="{{ 'on' if p.startswith('/curso') or p.startswith('/aula') }}">Meus cursos</a>
     <a href="/mentorias" class="{{ 'on' if p.startswith('/mentorias') or p.startswith('/sala') }}">Mentorias</a>
     <a href="/gravacoes" class="{{ 'on' if p.startswith('/gravac') }}">Gravações</a>
+    <a href="/compras" class="{{ 'on' if p.startswith('/compras') }}">Minhas compras</a>
     <a href="/downloads" class="{{ 'on' if p.startswith('/download') }}">Downloads</a>
     {% if user.role != 'admin' %}<a href="/conquistas" class="{{ 'on' if p.startswith('/conquistas') }}">Conquistas</a>{% endif %}
     {% if user.role == 'admin' %}<a href="/admin" class="{{ 'on' if p.startswith('/admin') }}">Administração</a>{% endif %}

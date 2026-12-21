@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Meu perfil{% endblock %}
+{% from "_loja.html" import perfil_form %}
 {% block body %}
 <div class="head"><div><h1>Meu perfil</h1></div></div>
 {% if troca %}<div class="msg er">Por segurança, defina uma nova senha antes de continuar.</div>{% endif %}
@@ -15,6 +16,9 @@
   <div class="card"><h3>Dados</h3>
     <dl class="kv" style="margin-top:14px"><dt>Nome</dt><dd>{{ user.name }}</dd><dt>E-mail</dt><dd>{{ user.email }}</dd><dt>Perfil</dt><dd>{{ {'admin':'Administrador (mestre)','mentor':'Mentor','aluno':'Aluno'}[user.role] }}</dd></dl>
     {% if user.role != 'admin' %}<p style="margin-top:14px"><a class="btn sm" href="/conquistas">Minhas conquistas e certificados</a></p>{% endif %}</div>
+  {% if not troca %}<div class="card"><h3>Sobre você <span class="muted small">· {{ perfil_pct }}% completo</span></h3>
+    <p class="muted small" style="margin:6px 0 14px">Com isso eu te mando só o que serve para o seu caso.</p>
+    {{ perfil_form(campos, user, csrf, '/perfil') }}</div>{% endif %}
   <div class="card"><h3>Trocar senha</h3>
     <form method="post" action="/perfil/senha" style="margin-top:14px">
       <input type="hidden" name="csrf" value="{{ csrf }}">

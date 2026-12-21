@@ -76,12 +76,21 @@ CREATE TABLE IF NOT EXISTS certificates (
   id INTEGER PRIMARY KEY, code TEXT UNIQUE NOT NULL, user_id INTEGER NOT NULL, course_id INTEGER NOT NULL,
   student_name TEXT NOT NULL, course_title TEXT NOT NULL, minutes INTEGER NOT NULL DEFAULT 0, pct INTEGER NOT NULL DEFAULT 0,
   issued_at TEXT NOT NULL, UNIQUE (user_id, course_id));
+CREATE TABLE IF NOT EXISTS loja_compras (
+  pedido TEXT PRIMARY KEY, user_id INTEGER NOT NULL, slug TEXT NOT NULL DEFAULT '', nome TEXT NOT NULL DEFAULT '', valor REAL NOT NULL DEFAULT 0,
+  itens TEXT NOT NULL DEFAULT '[]', status TEXT NOT NULL DEFAULT 'ativa', created_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS ix_loja_user ON loja_compras(user_id, created_at);
 """
 
 # colunas novas em tabelas que ja existem em producao (SQLite nao tem ADD COLUMN IF NOT EXISTS)
 MIGRATIONS = [
     ("users", "photo", "ALTER TABLE users ADD COLUMN photo TEXT NOT NULL DEFAULT ''"),
     ("users", "cpf", "ALTER TABLE users ADD COLUMN cpf TEXT NOT NULL DEFAULT ''"),
+    ("users", "phone", "ALTER TABLE users ADD COLUMN phone TEXT NOT NULL DEFAULT ''"),
+    ("users", "empresa", "ALTER TABLE users ADD COLUMN empresa TEXT NOT NULL DEFAULT ''"),
+    ("users", "cargo", "ALTER TABLE users ADD COLUMN cargo TEXT NOT NULL DEFAULT ''"),
+    ("users", "cidade", "ALTER TABLE users ADD COLUMN cidade TEXT NOT NULL DEFAULT ''"),
+    ("users", "objetivo", "ALTER TABLE users ADD COLUMN objetivo TEXT NOT NULL DEFAULT ''"),
     ("kiwify_products", "price", "ALTER TABLE kiwify_products ADD COLUMN price REAL NOT NULL DEFAULT 0"),
     ("kiwify_products", "description", "ALTER TABLE kiwify_products ADD COLUMN description TEXT NOT NULL DEFAULT ''"),
     ("kiwify_products", "hidden", "ALTER TABLE kiwify_products ADD COLUMN hidden INTEGER NOT NULL DEFAULT 0"),

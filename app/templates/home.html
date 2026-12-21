@@ -1,8 +1,10 @@
 {% extends "base.html" %}
 {% from "_macros.html" import course_card, mentoria_card %}
+{% from "_loja.html" import compra_card, vitrine_sec, perfil_faixa %}
 {% block title %}Início{% endblock %}
 {% block body %}
-<div class="head"><div><h1>Olá, {{ user.name.split(' ')[0] }}.</h1><p class="muted">Continue de onde parou e acompanhe suas próximas mentorias.</p></div></div>
+<div class="head"><div><h1>Olá, {{ user.name.split(' ')[0] }}.</h1><p class="muted">{% if compras and not courses %}Seus produtos estão aqui, prontos para baixar.{% else %}Continue de onde parou e acompanhe suas próximas mentorias.{% endif %}</p></div></div>
+{{ perfil_faixa(perfil_pct, campos, user, csrf, '/') }}
 
 <div class="hero">
   {% if cont %}
@@ -12,6 +14,11 @@
       <p class="muted" style="margin-top:6px">{{ cont.ctitle }}{% if cont.seconds %} · parou em {{ fmt_dur(cont.seconds) }}{% endif %}</p></div>
     <div><a class="btn pri" href="/aula/{{ cont.lesson_id }}">Assistir agora</a></div>
   </div>
+  {% elif compras %}
+  <div class="card cont"><div><span class="pill live">Seus produtos</span>
+      <h2 style="margin-top:14px;font-size:26px">{{ compras[0].nome }}</h2>
+      <p class="muted" style="margin-top:6px">{{ compras|length }} compra{{ '' if compras|length == 1 else 's' }} na loja. Baixe de novo quando quiser.</p></div>
+    <div><a class="btn pri" href="/compras">Ver minhas compras</a></div></div>
   {% else %}
   <div class="card cont"><div><span class="pill">Bem-vindo</span><h2 style="margin-top:14px;font-size:26px">Seu espaço de estudo</h2>
     <p class="muted" style="margin-top:6px">Assim que um curso for liberado para você, ele aparece aqui.</p></div></div>
@@ -21,12 +28,14 @@
     <dl class="kv" style="margin-top:14px">
       <dt>Cursos</dt><dd><a href="/cursos">{{ courses|length }} liberado{{ '' if courses|length == 1 else 's' }}</a></dd>
       <dt>Mentorias</dt><dd><a href="/mentorias">{{ mentorias|length }} próxima{{ '' if mentorias|length == 1 else 's' }}</a></dd>
+      <dt>Compras</dt><dd><a href="/compras">{{ compras|length }} na loja</a></dd>
       <dt>Downloads</dt><dd><a href="/downloads">{{ n_assets }} arquivo{{ '' if n_assets == 1 else 's' }}</a></dd>
     </dl>
   </div>
 </div>
 
-{% if user.role != 'admin' %}
+{% set so_loja = compras and not courses and not mentorias %}
+{% if user.role != 'admin' and not so_loja %}
 <section class="sec"><div class="t"><h2>Minhas conquistas</h2><a href="/conquistas" class="small">Ver tudo</a></div>
   <a class="card level" href="/conquistas" style="color:inherit">
     <div class="lv"><span>Nível</span><b>{{ xp.nivel }}</b></div>
@@ -37,6 +46,13 @@
 </section>
 {% endif %}
 
+{% if compras %}
+<section class="sec"><div class="t"><h2>Minhas compras</h2><a href="/compras" class="small">Ver todas</a></div>
+  <div class="grid g2">{% for c in compras[:2] %}{{ compra_card(c) }}{% endfor %}</div>
+</section>
+{% endif %}
+
+{% if not so_loja %}
 <section class="sec"><div class="t"><h2>Próximas mentorias</h2><a href="/mentorias" class="small">Ver todas</a></div>
   {% if mentorias %}<div class="grid">{% for m in mentorias %}{{ mentoria_card(m, user) }}{% endfor %}</div>
   {% else %}<div class="card empty">Você ainda não tem mentorias agendadas. Quando o Lucas marcar uma, ela aparece aqui e no seu calendário.</div>{% endif %}
@@ -46,4 +62,7 @@
   {% if courses %}<div class="grid g3">{% for c in courses[:6] %}{{ course_card(c) }}{% endfor %}</div>
   {% else %}<div class="card empty">Nenhum curso liberado ainda.</div>{% endif %}
 </section>
+{% endif %}
+
+{{ vitrine_sec(vitrine, mentoria_oferta, 'Para ir além') }}
 {% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "_loja.html" import compra_card, vitrine_sec, perfil_faixa %}
+{% block title %}Minhas compras{% endblock %}
+{% block body %}
+<div class="head"><div><h1>Minhas compras</h1><p class="muted">Tudo o que você comprou fica aqui. Baixe de novo quando quiser, no celular ou no computador.</p></div></div>
+{{ perfil_faixa(perfil_pct, campos, user, csrf, '/compras') }}
+{% if compras %}
+<div class="grid g2" style="margin-top:18px">{% for c in compras %}{{ compra_card(c) }}{% endfor %}</div>
+<p class="muted small" style="margin-top:14px">Dica: no pacote, diga à sua IA "aprenda este pacote" e ela instala e lê tudo. O passo a passo está na página de cada download.</p>
+{% else %}
+<div class="card empty" style="margin-top:18px">Você ainda não comprou na loja. Quando comprar, o produto aparece aqui para baixar a qualquer hora.</div>
+{% endif %}
+{{ vitrine_sec(vitrine, mentoria_oferta, 'Quem levou o que você levou, resolve junto') }}
+{% endblock %}

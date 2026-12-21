@@ -16,7 +16,7 @@ from fastapi.templating import Jinja2Templates
 
 import asyncio
 
-from . import agenda, ciclo, core, db, extras, funil, media, pg, prova
+from . import agenda, ciclo, core, db, extras, funil, loja, media, pg, prova
 
 BASE = os.path.dirname(__file__)
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -257,7 +257,7 @@ def home(request: Request):
     st = extras.evaluate(u)
     medalhas = db.one("SELECT COUNT(*) n FROM badges_earned WHERE user_id=?", (u["id"],))["n"]
     return page(request, "home.html", u, courses=cs, cont=cont, mentorias=my_mentorias(u, True, 3), n_assets=len(visible_assets(u)),
-                xp=extras.xp_info(u, st), medalhas=medalhas)
+                xp=extras.xp_info(u, st), medalhas=medalhas, campos=loja.PERFIL, **loja.contexto(u))
 
 
 @app.get("/cursos", response_class=HTMLResponse)
@@ -509,7 +509,7 @@ def gravacao_file(request: Request, rid: int):
 @app.get("/perfil", response_class=HTMLResponse)
 def perfil(request: Request):
     u = me(request)
-    return page(request, "perfil.html", u, troca=request.query_params.get("troca"))
+    return page(request, "perfil.html", u, troca=request.query_params.get("troca"), campos=loja.PERFIL, perfil_pct=loja.perfil_pct(u))
 
 
 @app.post("/perfil/senha")
@@ -875,6 +875,7 @@ async def kiwify(request: Request):
 
 
 extras.setup(app, me, page, form, back, T)
+loja.setup(app, me, page, form, back)
 ciclo.setup(app, me, page, form, back, T, extras)
 funil.setup(app, me, page, form, back, T, extras)
 agenda.setup(app, me, page, form, back, T, extras)

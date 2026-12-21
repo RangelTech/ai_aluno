@@ -1,0 +1,56 @@
+{# spec 113: blocos da área do cliente (compras, vitrine, perfil) #}
+{% macro perfil_faixa(pct, campos, user, csrf, volta) %}
+{% if pct < 100 and user.role == 'aluno' %}
+<details class="card perfil-faixa">
+  <summary><div class="grow"><b>Complete seu perfil</b> <span class="muted small">· {{ pct }}% pronto. Assim eu te mando só o que serve para o seu caso.</span>
+    <div class="bar" style="margin-top:10px"><i style="width:{{ pct }}%"></i></div></div><span class="btn sm pri">Completar</span></summary>
+  {{ perfil_form(campos, user, csrf, volta) }}
+</details>
+{% endif %}
+{% endmacro %}
+
+{% macro perfil_form(campos, user, csrf, volta) %}
+<form method="post" action="/perfil/dados" class="perfil-form">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="volta" value="{{ volta }}">
+  <div class="field"><label for="pf-name">Nome</label><input type="text" id="pf-name" name="name" value="{{ user.name }}" maxlength="120" required autocomplete="name"></div>
+  {% for c, rot in campos %}
+  <div class="field"><label for="pf-{{ c }}">{{ rot }}</label>
+    {% if c == 'objetivo' %}<textarea id="pf-{{ c }}" name="{{ c }}" rows="2" maxlength="200">{{ user[c] or '' }}</textarea>
+    {% else %}<input type="text" id="pf-{{ c }}" name="{{ c }}" value="{{ user[c] or '' }}" maxlength="200"{% if c == 'phone' %} inputmode="tel" autocomplete="tel" placeholder="(62) 99999-9999"{% endif %}>{% endif %}</div>
+  {% endfor %}
+  <button class="btn pri" type="submit">Salvar</button>
+</form>
+{% endmacro %}
+
+{% macro compra_card(c) %}
+<div class="card compra{{ ' estornada' if c.status != 'ativa' }}">
+  <div class="compra-top"><div><h3>{{ c.nome }}</h3>
+    <p class="muted small">{{ fmt_local(c.created_at, '%d/%m/%Y') }}{% if c.valor %} · R$ {{ ('%.2f'|format(c.valor)).replace('.', ',') }}{% endif %}</p></div>
+    {% if c.status == 'ativa' %}<span class="pill ok">Seu</span>{% else %}<span class="pill bad">Estornada</span>{% endif %}</div>
+  {% if c.status == 'ativa' %}
+  <ul class="itens">{% for i in c.itens %}
+    <li><span>{{ i.nome }}</span><a class="btn sm pri" href="{{ i.url }}" target="_blank" rel="noopener">Baixar</a></li>
+  {% endfor %}</ul>
+  {% endif %}
+</div>
+{% endmacro %}
+
+{% macro vitrine_sec(vitrine, mentoria_oferta, titulo) %}
+{% if vitrine or mentoria_oferta %}
+<section class="sec"><div class="t"><h2>{{ titulo }}</h2><a href="https://rangeltech.net/loja/?utm_source=area_cliente&utm_medium=vitrine" class="small" target="_blank" rel="noopener">Ver a loja</a></div>
+  {% if mentoria_oferta %}
+  <a class="card mentoria-oferta" href="{{ mentoria_oferta.link }}" target="_blank" rel="noopener">
+    <div class="grow"><span class="pill live">Mentoria</span><h3 style="margin-top:10px">{{ mentoria_oferta.nome }}</h3><p class="muted">{{ mentoria_oferta.texto }}</p></div>
+    <span class="btn pri">Quero saber mais</span></a>
+  {% endif %}
+  {% if vitrine %}<div class="grid g3" style="margin-top:18px">{% for p in vitrine %}
+    <a class="card vit" href="{{ p.link }}" target="_blank" rel="noopener">
+      {% if p.img %}<img src="{{ p.img_url }}" alt="" loading="lazy">{% endif %}
+      {% if p.gancho %}<p class="gancho">{{ p.gancho.split('?')[0] }}?</p>{% endif %}
+      <h3>{{ p.nome }}</h3><p class="muted small">{{ p.texto or p.chamada }}</p>
+      <p class="preco">{% if p.de and p.de > p.preco %}<s>R$ {{ p.de }}</s> {% endif %}<b>R$ {{ p.preco }}</b></p>
+      <span class="btn sm">Ver o que tem dentro</span>
+    </a>{% endfor %}</div>{% endif %}
+</section>
+{% endif %}
+{% endmacro %}

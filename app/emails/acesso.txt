@@ -1,7 +1,8 @@
 Oi, {{ nome }}!
 
 Sua compra de {{ produto }} foi confirmada e o seu acesso à área do aluno já está liberado.
-{% if senha_temporaria %}
+{% if loja %}Tudo o que você comprou fica em Minhas compras, para baixar de novo quando quiser.
+{% endif %}{% if senha_temporaria %}
 Seus dados de acesso
 Login: {{ login }}{% if cpf_fmt %} (ou o seu CPF: {{ cpf_fmt }}){% endif %}
 Senha temporária: {{ senha_temporaria }}
