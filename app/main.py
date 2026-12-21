@@ -80,7 +80,7 @@ async def _headers(request, call_next):
     resp.headers["Referrer-Policy"] = "same-origin"
     resp.headers["X-Frame-Options"] = "DENY"
     resp.headers["Permissions-Policy"] = "camera=(self), microphone=(self), display-capture=(self)"
-    resp.headers["Content-Security-Policy"] = ("default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; "
+    resp.headers["Content-Security-Policy"] = ("default-src 'self'; img-src 'self' data: blob: https://rangeltech.net; media-src 'self' blob:; "
                                                "connect-src 'self' wss: ws:; script-src 'self'; style-src 'self' 'unsafe-inline'; "
                                                "worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'")
     if request.url.path.startswith(("/media/", "/api/", "/login", "/admin")) or request.method != "GET":
