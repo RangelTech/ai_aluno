@@ -690,7 +690,8 @@ async def admin_curso_salvar(request: Request, cid: int):
         kid = (f.get("kiwify_id") or "").strip()
         db.x("DELETE FROM kiwify_products WHERE course_id=?", (cid,))
         if kid:
-            db.x("INSERT OR REPLACE INTO kiwify_products(kiwify_id, course_id, support) VALUES (?,?,?)", (kid, cid, 1 if f.get("suporte") else 0))
+            db.x("DELETE FROM kiwify_products WHERE kiwify_id=?", (kid,))  # mesmo efeito do INSERT OR REPLACE do SQLite
+            db.x("INSERT INTO kiwify_products(kiwify_id, course_id, support) VALUES (?,?,?)", (kid, cid, 1 if f.get("suporte") else 0))
     core.audit(u["id"], f"course_{acao}", f"course:{cid}")
     return back(f"/admin/cursos/{cid}", ok="Salvo.")
 

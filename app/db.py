@@ -1,6 +1,8 @@
-"""SQLite (WAL) com SQL puro. Um arquivo no volume /data; a conexao e aberta por chamada (barato e seguro entre threads)."""
+"""Banco da area do aluno: Postgres unificado (banco `aluno`), spec 115. O SQL continua no dialeto de antes e passa pelo
+tradutor do produtos_core. DB_PATH e o SQLite antigo, lido so uma vez para migrar."""
 import os
-import sqlite3
+import threading
+import time
 from contextlib import contextmanager
 
 DATA = os.environ.get("DATA_DIR", "/data")
@@ -82,7 +84,7 @@ CREATE TABLE IF NOT EXISTS loja_compras (
 CREATE INDEX IF NOT EXISTS ix_loja_user ON loja_compras(user_id, created_at);
 """
 
-# colunas novas em tabelas que ja existem em producao (SQLite nao tem ADD COLUMN IF NOT EXISTS)
+# colunas acrescentadas depois do SCHEMA (aplicadas se faltarem)
 MIGRATIONS = [
     ("users", "photo", "ALTER TABLE users ADD COLUMN photo TEXT NOT NULL DEFAULT ''"),
     ("users", "cpf", "ALTER TABLE users ADD COLUMN cpf TEXT NOT NULL DEFAULT ''"),
@@ -103,34 +105,98 @@ MIGRATIONS = [
 ]
 
 
+_BANCO = None
+_TRAVA = threading.RLock()
+
+
+def _url():
+    url = os.environ.get("DATABASE_URL", "")
+    if not url:
+        raise RuntimeError("DATABASE_URL vazia: a area do aluno grava tudo no Postgres unificado (spec 115)")
+    return url
+
+
+def banco():
+    """Conexao unica com o Postgres unificado (banco `aluno`, schema public), pelo mesmo tradutor de SQL dos produtos."""
+    global _BANCO
+    with _TRAVA:
+        if _BANCO is None:
+            from produtos_core.banco_pg import Banco
+            _BANCO = Banco(_url(), "public", SCHEMA)
+        return _BANCO
+
+
+def _args(args):
+    # o SQLite aceitava True/False em coluna INTEGER; o Postgres nao compara integer com boolean
+    if isinstance(args, dict):                 # parametros com nome (:u, :n)
+        return {k: int(v) if isinstance(v, bool) else v for k, v in args.items()}
+    return tuple(int(a) if isinstance(a, bool) else a for a in args)
+
+
+def _rodar(fn):
+    """Executa; se a conexao caiu (Postgres reiniciou), reabre uma vez e repete."""
+    global _BANCO
+    import psycopg
+    try:
+        return fn(banco())
+    except (psycopg.OperationalError, psycopg.InterfaceError):
+        with _TRAVA:
+            try:
+                if _BANCO is not None:
+                    _BANCO.fechar()
+            except Exception:
+                pass
+            _BANCO = None
+        return fn(banco())
+
+
 @contextmanager
 def conn():
-    c = sqlite3.connect(DB_PATH, timeout=30, check_same_thread=False)
-    c.row_factory = sqlite3.Row
-    c.execute("PRAGMA foreign_keys=ON")
-    try:
+    with banco().tx() as c:
         yield c
-        c.commit()
-    finally:
-        c.close()
+
+
+def _migrar_sqlite():
+    """Copia o aluno.db antigo para o Postgres (ids originais) e confere a contagem de cada tabela. Repetivel ate dar
+    certo (cada tabela e apagada e copiada de novo). Depois do sucesso grava a marca `migrado_sqlite` em settings e
+    guarda o arquivo com outro nome: com a marca, nunca mais copia (um SQLite novo de um rollback nao sobrescreve nada)."""
+    if not os.path.exists(DB_PATH):
+        return None
+    if banco().um("SELECT value FROM settings WHERE key='migrado_sqlite'"):
+        print("aviso: existe aluno.db mas a migracao ja foi feita; arquivo ignorado", flush=True)
+        return None
+    from produtos_core.migrar import migrar
+    rel = migrar(DB_PATH, _url(), "public", SCHEMA, migracao=_colunas_novas)
+    ruins = {t: v for t, v in rel.items() if v[0] != "ok"}
+    if ruins:
+        raise RuntimeError(f"migracao do aluno.db com contagem diferente: {ruins}")
+    banco().exec("INSERT INTO settings(key,value) VALUES ('migrado_sqlite', ?)", (time.strftime("%Y-%m-%dT%H:%M:%S"),))
+    os.replace(DB_PATH, DB_PATH + ".migrado-" + time.strftime("%Y%m%d-%H%M%S"))
+    for extra in ("-wal", "-shm"):
+        if os.path.exists(DB_PATH + extra):
+            os.replace(DB_PATH + extra, DB_PATH + extra + ".migrado")
+    return rel
+
+
+def _colunas_novas(b):
+    for table, col, ddl in MIGRATIONS:
+        if col not in b._cols(table):
+            b.exec(ddl)
+    b.exec("CREATE INDEX IF NOT EXISTS ix_users_cpf ON users(cpf)")
 
 
 def init():
     os.makedirs(DATA, exist_ok=True)
     for sub in ("src", "media", "assets", "recordings", "tmp", "photos"):
         os.makedirs(os.path.join(DATA, sub), exist_ok=True)
-    with conn() as c:
-        c.execute("PRAGMA journal_mode=WAL")
-        c.executescript(SCHEMA)
-        for table, col, ddl in MIGRATIONS:
-            if col not in [r[1] for r in c.execute(f"PRAGMA table_info({table})").fetchall()]:
-                c.execute(ddl)
-        c.execute("CREATE INDEX IF NOT EXISTS ix_users_cpf ON users(cpf)")
+    _colunas_novas(banco())
+    rel = _migrar_sqlite()
+    if rel:
+        print("migracao do aluno.db para o Postgres:", rel, flush=True)
 
 
 def q(sql, args=()):
-    with conn() as c:
-        return [dict(r) for r in c.execute(sql, args).fetchall()]
+    return _rodar(lambda b: b.todos(sql, _args(args)))
 
 
 def one(sql, args=()):
@@ -139,6 +205,5 @@ def one(sql, args=()):
 
 
 def x(sql, args=()):
-    """Executa e devolve o id da linha inserida."""
-    with conn() as c:
-        return c.execute(sql, args).lastrowid
+    """Executa e devolve o id da linha inserida (quando a tabela tem id)."""
+    return _rodar(lambda b: b.exec(sql, _args(args)).lastrowid)
