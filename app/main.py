@@ -16,7 +16,7 @@ from fastapi.templating import Jinja2Templates
 
 import asyncio
 
-from . import agenda, ciclo, core, db, extras, funil, loja, media, pg, prova
+from . import agenda, ciclo, comunidade, core, db, extras, funil, loja, media, pg, prova
 
 BASE = os.path.dirname(__file__)
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -877,6 +877,7 @@ async def kiwify(request: Request):
 
 extras.setup(app, me, page, form, back, T)
 loja.setup(app, me, page, form, back)
+comunidade.setup(app, me, page, form, back)
 ciclo.setup(app, me, page, form, back, T, extras)
 funil.setup(app, me, page, form, back, T, extras)
 agenda.setup(app, me, page, form, back, T, extras)

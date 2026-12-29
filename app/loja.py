@@ -136,7 +136,7 @@ def registrar(j):
             db.x("UPDATE users SET cpf=? WHERE id=?", (cpf, uid))
         if fone and not usr.get("phone"):
             db.x("UPDATE users SET phone=? WHERE id=?", (fone, uid))
-        if not usr["last_login"] and usr["must_change"]:  # nunca entrou: senha temporária nova no e-mail
+        if not usr["last_login"] and usr["must_change"] and not extras.conta_recente(usr):  # nunca entrou: senha temporária nova no e-mail
             senha = extras.senha_temporaria()
             db.x("UPDATE users SET pw_hash=?, must_change=1 WHERE id=?", (core.hash_pw(senha), uid))
     itens = []
@@ -151,6 +151,8 @@ def registrar(j):
          (pedido, uid, str(j.get("slug") or "")[:80], str(j.get("nome") or "")[:160], valor, json.dumps(itens, ensure_ascii=False), core.iso(core.now())))
     core.audit(None, "loja_compra", f"user:{uid}", pedido)
     cpf_user = cpf or (usr["cpf"] if usr else "")
+    if usr and not senha and extras.conta_recente(usr):  # a conta nasceu há minutos pelo outro webhook: o e-mail com a senha já saiu
+        return "registrado", novo
     assunto, html, texto = extras.render_email("acesso", nome=nome.split(" ")[0], produto=str(j.get("nome") or "sua compra"), login=login,
                                                cpf_fmt=extras.fmt_cpf(cpf_user) if cpf_user else "", senha_temporaria=senha, loja=True,
                                                link_login=f"{extras.PUBLIC_URL}/login", link_esqueci=f"{extras.PUBLIC_URL}/esqueci-senha")

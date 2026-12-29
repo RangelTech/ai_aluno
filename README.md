@@ -70,3 +70,19 @@ Módulos novos em **Postgres** (banco `aluno` do Postgres central da VPS; o lega
 Variáveis novas: `DATABASE_URL` (ex.: `postgresql://aluno:<senha>@postgres:5432/aluno?sslmode=require`; sem ela as rotas novas respondem 503 e o resto segue), `SITE_URL` (padrão `https://ai.rangeltech.net`; única origem aceita no CORS), `SUPPORT_WHATSAPP` (padrão `5562985613482`). Com `CICLO_TESTE=1`, `?agora=` viaja no tempo em `/api/agenda/*` e o CORS também aceita `http://localhost:4321`.
 
 Teste: `python scripts/e2e_funil.py <URL> <container>` (ver cabeçalho do script para a receita Docker).
+
+## Comunidade Rangel Tech Pro (spec 123 §7.4)
+- Assinatura na Cakto (mensal R$ 97, anual R$ 797, fundadores R$ 47). Produto cadastrado em `/admin/produtos` com o plano
+  **Comunidade Rangel Tech Pro** (3); a mentoria em grupo usa o plano **Mentoria em grupo** (4). Mentorias (planos 1, 2 e 4)
+  já incluem a comunidade.
+- `app/comunidade.py`: compra aprovada / `subscription_created` / `subscription_renewed` gravam em `assinaturas` até quando
+  está pago (`next_payment_date` da Cakto + 3 dias). `subscription_canceled` mantém o acesso até o fim do período;
+  `subscription_renewal_refused` avisa na página; estorno/chargeback corta na hora. Renovação não manda e-mail de novo.
+- Trilha em `/comunidade`: mês 1 na entrada, um mês a cada 30 dias (anual começa com 3), itens com cadeado e contagem,
+  20 pontos por material aberto, 100 por mês fechado e 5 conquistas próprias.
+- Itens: `POST /api/comunidade/itens` (Bearer `PRODUCTS_API_TOKEN`). Nomes e meses em `scripts/comunidade_itens.json`;
+  os links vêm do mapa de entregas do checkout e são gravados só no banco (`scripts/semeia_comunidade.py`, rodado na VPS).
+- Opcional: `COMUNIDADE_OFERTAS_ANUAIS` (ids de oferta tratados como anuais; padrão `6ubv3fk`).
+- Teste: `scripts/e2e_comunidade.py` (receita Docker do `e2e_funil.py`, com `CAKTO_SECRET=seg-teste`).
+- Compra com bump chega pelos dois webhooks (site e área do aluno): conta criada há menos de 30 min não ganha senha nova
+  nem segundo e-mail, para não invalidar a senha do primeiro.

@@ -1,0 +1,186 @@
+[
+ {
+  "slug": "prompts",
+  "nome": "100 prompts prontos (PDF)",
+  "resumo": "Os prompts que eu uso todo dia, prontos para copiar.",
+  "mes": 1,
+  "ordem": 0,
+  "tipo": "pdf"
+ },
+ {
+  "slug": "claude",
+  "nome": "Guia Claude Code (PDF)",
+  "resumo": "Do zero ao primeiro sistema no ar com o Claude Code.",
+  "mes": 1,
+  "ordem": 1,
+  "tipo": "pdf"
+ },
+ {
+  "slug": "agentes9",
+  "nome": "Pack 9 agentes de IA (PDF)",
+  "resumo": "Nove agentes prontos para tirar trabalho repetido da sua frente.",
+  "mes": 1,
+  "ordem": 2,
+  "tipo": "pdf"
+ },
+ {
+  "slug": "ia-no-seu-negocio",
+  "nome": "IA no seu Negócio",
+  "resumo": "Descubra onde a IA economiza tempo e dinheiro na sua empresa, e coloque para rodar em 90 dias.",
+  "mes": 1,
+  "ordem": 3,
+  "tipo": "pacote"
+ },
+ {
+  "slug": "atendimento-omnicanal-ia",
+  "nome": "Atendimento Omnicanal com IA",
+  "resumo": "Seu WhatsApp e seu Instagram atendendo 24 horas, com as regras que você escreveu.",
+  "mes": 2,
+  "ordem": 0,
+  "tipo": "pacote"
+ },
+ {
+  "slug": "documentos-corporativos",
+  "nome": "Documentos Corporativos com IA",
+  "resumo": "Word, Excel, PowerPoint e PDF que saem certos da IA, conferidos antes de enviar.",
+  "mes": 2,
+  "ordem": 1,
+  "tipo": "pacote"
+ },
+ {
+  "slug": "carreira-ia",
+  "nome": "Carreira em Inteligência Artificial",
+  "resumo": "Do primeiro passo à vaga de engenheiro de IA: o mapa honesto da profissão que mais cresce.",
+  "mes": 2,
+  "ordem": 2,
+  "tipo": "pacote"
+ },
+ {
+  "slug": "emissao-fiscal-ia",
+  "nome": "Emissão Fiscal com IA",
+  "resumo": "Emita NF-e, NFC-e e NFS-e direto na SEFAZ, sem pagar API emissora todo mês.",
+  "mes": 3,
+  "ordem": 0,
+  "tipo": "pacote"
+ },
+ {
+  "slug": "pix-boleto-api-bancaria",
+  "nome": "Pix e Boleto via API Bancária",
+  "resumo": "Receba Pix com baixa automática e emita boleto direto na conta da empresa, sem taxa de intermediário.",
+  "mes": 3,
+  "ordem": 1,
+  "tipo": "pacote"
+ },
+ {
+  "slug": "business-intelligence-ia",
+  "nome": "Business Intelligence com IA",
+  "resumo": "O painel em que a diretoria confia: um indicador, uma definição, um número certo.",
+  "mes": 3,
+  "ordem": 2,
+  "tipo": "pacote"
+ },
+ {
+  "slug": "engenharia-de-ia",
+  "nome": "Engenharia de IA",
+  "resumo": "Do protótipo ao produto com LLM em produção, aguentando cliente de verdade.",
+  "mes": 4,
+  "ordem": 0,
+  "tipo": "pacote"
+ },
+ {
+  "slug": "engenharia-software-ia",
+  "nome": "Engenharia de Software com IA",
+  "resumo": "Do spec ao deploy, do jeito sênior: o código que a IA gera aguentando cliente real.",
+  "mes": 4,
+  "ordem": 1,
+  "tipo": "pacote"
+ },
+ {
+  "slug": "bancos-de-dados-rag",
+  "nome": "Bancos de Dados e RAG",
+  "resumo": "O banco que aguenta o produto crescer, com busca por significado e backup que volta.",
+  "mes": 4,
+  "ordem": 2,
+  "tipo": "pacote"
+ },
+ {
+  "slug": "engenharia-de-dados",
+  "nome": "Engenharia de Dados com IA",
+  "resumo": "Do arquivo solto ao número em que a diretoria confia, com MLOps e IA sobre os dados.",
+  "mes": 4,
+  "ordem": 3,
+  "tipo": "pacote"
+ },
+ {
+  "slug": "publicacao-apps-lojas",
+  "nome": "Publicação de Apps nas Lojas",
+  "resumo": "Do sistema web à Google Play e à App Store, sem Mac e sem reprovação.",
+  "mes": 4,
+  "ordem": 4,
+  "tipo": "pacote"
+ },
+ {
+  "slug": "edicao-de-video-ia",
+  "nome": "Edição de Vídeo e Motion com IA",
+  "resumo": "O estúdio inteiro no seu computador: cortes, legenda, motion e reel narrado, sem crédito de IA.",
+  "mes": 5,
+  "ordem": 0,
+  "tipo": "pacote"
+ },
+ {
+  "slug": "producao-de-midia-ia",
+  "nome": "Produção de Imagem e Vídeo com IA",
+  "resumo": "Imagem e vídeo com qualidade de anúncio pelo menor custo que ainda presta.",
+  "mes": 5,
+  "ordem": 1,
+  "tipo": "pacote"
+ },
+ {
+  "slug": "visao-cameras",
+  "nome": "Visão Computacional para Câmeras",
+  "resumo": "O código-fonte que faz as câmeras que já estão na parede contarem, vigiarem e avisarem.",
+  "mes": 5,
+  "ordem": 2,
+  "tipo": "pacote"
+ },
+ {
+  "slug": "llm-proprio",
+  "nome": "LLM Próprio em GPU",
+  "resumo": "Seu modelo de IA aberto, na sua placa, com números de verdade antes de gastar.",
+  "mes": 6,
+  "ordem": 0,
+  "tipo": "pacote"
+ },
+ {
+  "slug": "gateway-de-ia",
+  "nome": "Gateway de IA",
+  "resumo": "Todos os seus modelos de IA atrás de um endereço só, com rodízio de contas e economia de tokens.",
+  "mes": 6,
+  "ordem": 1,
+  "tipo": "pacote"
+ },
+ {
+  "slug": "automacao-de-navegador-ia",
+  "nome": "Automação de Navegador com IA",
+  "resumo": "Seu agente usando o navegador como você: abre o painel logado, clica, preenche e baixa.",
+  "mes": 6,
+  "ordem": 2,
+  "tipo": "pacote"
+ },
+ {
+  "slug": "ia-sem-restricoes",
+  "nome": "IA Sem Restrições",
+  "resumo": "Um modelo aberto que não recusa pedido legítimo de adulto, na sua placa, com trava por intenção.",
+  "mes": 6,
+  "ordem": 3,
+  "tipo": "pacote"
+ },
+ {
+  "slug": "carreira-dados",
+  "nome": "Carreira em Dados",
+  "resumo": "Do SQL ao engenheiro de dados sênior, com o plano de 26 semanas e portfólio com dados reais.",
+  "mes": 6,
+  "ordem": 4,
+  "tipo": "pacote"
+ }
+]

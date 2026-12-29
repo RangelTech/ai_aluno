@@ -82,6 +82,14 @@ CREATE TABLE IF NOT EXISTS loja_compras (
   pedido TEXT PRIMARY KEY, user_id INTEGER NOT NULL, slug TEXT NOT NULL DEFAULT '', nome TEXT NOT NULL DEFAULT '', valor REAL NOT NULL DEFAULT 0,
   itens TEXT NOT NULL DEFAULT '[]', status TEXT NOT NULL DEFAULT 'ativa', created_at TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS ix_loja_user ON loja_compras(user_id, created_at);
+CREATE TABLE IF NOT EXISTS assinaturas (
+  user_id INTEGER PRIMARY KEY, inicio TEXT NOT NULL, ate TEXT NOT NULL, anual INTEGER NOT NULL DEFAULT 0, status TEXT NOT NULL DEFAULT 'ativa',
+  sub_id TEXT NOT NULL DEFAULT '', atualizado TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS comunidade_itens (
+  id INTEGER PRIMARY KEY, slug TEXT UNIQUE NOT NULL, nome TEXT NOT NULL, resumo TEXT NOT NULL DEFAULT '', url TEXT NOT NULL DEFAULT '',
+  mes INTEGER NOT NULL DEFAULT 1, ordem INTEGER NOT NULL DEFAULT 0, tipo TEXT NOT NULL DEFAULT 'pacote', novidade INTEGER NOT NULL DEFAULT 0,
+  ativo INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS comunidade_vistos (user_id INTEGER NOT NULL, item_id INTEGER NOT NULL, at TEXT NOT NULL, PRIMARY KEY (user_id, item_id));
 """
 
 # colunas acrescentadas depois do SCHEMA (aplicadas se faltarem)

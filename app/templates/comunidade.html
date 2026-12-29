@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Comunidade{% endblock %}
+{% block body %}
+<div class="head"><div><h1>Comunidade Rangel Tech Pro</h1>
+  <p class="muted">Uma trilha, não uma pasta de arquivos. Todo mês libera a próxima etapa, e cada material aberto vira ponto e conquista.</p></div></div>
+
+{% if not ac.tem %}
+<div class="card com-pitch">
+  <span class="pill">Assinatura</span>
+  <h2>O acervo inteiro da Rangel Tech, liberado mês a mês</h2>
+  <p class="muted">Skills, guias em PDF e pacotes de código, mais o grupo e uma live por mês comigo. R$ 97 por mês, sem fidelidade.</p>
+  {% if ac.status in ('cancelada', 'atrasada', 'estornada') %}<p class="small" style="margin-top:8px">A sua assinatura terminou. Volte quando quiser: o que você já abriu continua marcado.</p>{% endif %}
+  <p style="margin-top:16px"><a class="btn pri" href="{{ assinar }}" target="_blank" rel="noopener">Entrar na comunidade</a></p>
+</div>
+{% else %}
+<div class="card level com-topo">
+  <div class="lv"><span>Mês</span><b>{{ ac.meses }}</b></div>
+  <div class="grow">
+    <p><b>{{ feitos }} de {{ total_lib }} materiais abertos</b> <span class="muted small">· {{ xp_item }} pontos por material</span></p>
+    <div class="bar" style="margin:10px 0 8px"><i style="width:{{ pct }}%"></i></div>
+    {% if ac.fonte == 'mentoria' %}<p class="muted small">A sua mentoria inclui a trilha inteira.</p>
+    {% elif ac.fonte == 'admin' %}<p class="muted small">Visão de administrador: tudo liberado.</p>
+    {% elif prox %}<p class="muted small">O mês {{ ac.meses + 1 }} libera em <b class="com-cont" data-ate="{{ prox }}">{{ fmt_local(prox, '%d/%m') }}</b></p>
+    {% else %}<p class="muted small">Você já tem todos os meses liberados. As novidades entram aqui assim que saem.</p>{% endif %}
+  </div>
+  {% if seguir %}<a class="btn pri" href="/comunidade/abrir/{{ seguir.id }}" target="_blank" rel="noopener">Continuar: {{ seguir.nome }}</a>{% endif %}
+</div>
+{% if ac.status == 'cancelada' %}<div class="msg er" role="status">Assinatura cancelada. O seu acesso vai até {{ fmt_local(ate, '%d/%m/%Y') }}.</div>{% endif %}
+{% if ac.status == 'atrasada' %}<div class="msg er" role="alert">A última cobrança não passou. Atualize o cartão na Cakto para não perder o acesso em {{ fmt_local(ate, '%d/%m/%Y') }}.</div>{% endif %}
+{% endif %}
+
+<section class="sec">
+{% for t in trilha %}
+  <div class="card com-mes {{ 'lib' if t.liberado else 'lock' }} {{ 'ok' if t.completo and t.liberado }}">
+    <div class="com-mh">
+      <div class="com-n">{{ t.mes }}{% if t.mes == 6 %}+{% endif %}</div>
+      <div class="grow"><h3>{{ t.titulo }}</h3><p class="muted small">{{ t.sub }}</p></div>
+      {% if t.liberado and t.completo %}<span class="pill ok">Mês fechado</span>
+      {% elif t.liberado %}<span class="pill ok">{{ t.feitos }} de {{ t.total }}</span>
+      {% elif t.proximo and prox %}<span class="pill">Libera em {{ fmt_local(prox, '%d/%m') }}</span>
+      {% else %}<span class="pill">Fechado</span>{% endif %}
+    </div>
+    {% if t.itens %}
+    <div class="com-itens">
+      {% for i in t.itens %}
+        {% if t.liberado %}
+        <a class="com-it {{ 'visto' if i.visto }}" href="/comunidade/abrir/{{ i.id }}" target="_blank" rel="noopener">
+          <span class="dot {{ 'done' if i.visto }}">{{ '✓' if i.visto else loop.index }}</span>
+          <span class="grow"><b>{{ i.nome }}</b>{% if i.resumo %}<small class="muted">{{ i.resumo }}</small>{% endif %}</span>
+          {% if i.novidade %}<span class="pill">Novo</span>{% endif %}
+          <span class="pill {{ 'ok' if i.visto }}">{{ 'Aberto' if i.visto else '+' ~ xp_item ~ ' pontos' }}</span>
+        </a>
+        {% else %}
+        <div class="com-it fechado"><span class="dot">–</span><span class="grow"><b>{{ i.nome }}</b></span></div>
+        {% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+{% endfor %}
+</section>
+{% endblock %}
+{% block scripts %}<script src="/static/comunidade.js?v=1" defer></script>{% endblock %}

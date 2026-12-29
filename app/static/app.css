@@ -172,3 +172,21 @@ details summary{cursor:pointer;color:var(--cyan-h);font-weight:600;margin:6px 0}
 .perfil-faixa[open] summary .btn{display:none}
 .perfil-form{margin-top:16px;display:grid;gap:4px}
 .perfil-form textarea{width:100%}
+
+/* comunidade (spec 123) */
+.com-pitch h2{margin:12px 0 6px;font-size:22px}
+.com-topo{flex-wrap:wrap}
+.com-mes{margin-bottom:14px;padding:18px 20px}
+.com-mes.lock{opacity:.62}
+.com-mes.ok{border-color:rgba(79,209,161,.35)}
+.com-mh{display:flex;gap:14px;align-items:center}
+.com-mh h3{margin:0}
+.com-n{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:18px;background:rgba(94,176,255,.1);border:1px solid rgba(94,176,255,.3);color:var(--cyan-h)}
+.com-mes.lock .com-n{background:rgba(255,255,255,.04);border-color:var(--line2);color:var(--muted)}
+.com-itens{margin-top:12px;border-top:1px solid var(--line)}
+.com-it{display:flex;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);color:var(--text)}
+.com-it:last-child{border-bottom:0}
+a.com-it:hover{background:rgba(255,255,255,.03);color:#fff}
+.com-it b{display:block;font-weight:600;font-size:15px}.com-it small{display:block;font-size:13px;margin-top:2px}
+.com-it.fechado{color:var(--muted)}
+@media(max-width:560px){.com-it .pill{display:none}.com-it.visto .pill.ok{display:inline-flex}}

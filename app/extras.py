@@ -14,11 +14,11 @@ from datetime import timedelta
 from fastapi import HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
 
-from . import core, db
+from . import comunidade, core, db
 
 CERT_MIN_PCT = 80
 CAKTO_SECRET = os.environ.get("CAKTO_SECRET", "")
-PLANOS = {1: "Mentoria com acompanhamento", 2: "Mentoria individual"}
+PLANOS = {1: "Mentoria com acompanhamento", 2: "Mentoria individual", 3: "Comunidade Rangel Tech Pro", 4: "Mentoria em grupo"}
 PRODUCTS_API_TOKEN = os.environ.get("PRODUCTS_API_TOKEN", "")
 
 
@@ -158,6 +158,7 @@ def stats(user):
         "foto": bool(user.get("photo")),
         "certificados": db.one("SELECT COUNT(*) n FROM certificates WHERE user_id=?", (uid,))["n"],
         "cursos_concluidos": concl,
+        **comunidade.stats(user),
     }
 
 
@@ -166,7 +167,7 @@ def evaluate(user):
     if user["role"] == "admin":
         return None
     s = stats(user)
-    ids = [b[0] for b in BADGES if b[4](s)] + [f"curso:{cid}" for cid in s["cursos_concluidos"]]
+    ids = [b[0] for b in BADGES + comunidade.BADGES if b[4](s)] + [f"curso:{cid}" for cid in s["cursos_concluidos"]]
     have = {r["badge"] for r in db.q("SELECT badge FROM badges_earned WHERE user_id=?", (user["id"],))}
     for b in ids:
         if b not in have:
@@ -178,7 +179,7 @@ def catalog(user, s=None):
     """Lista completa de conquistas com o estado de cada uma (conquistada ou bloqueada)."""
     got = {r["badge"]: r for r in db.q("SELECT * FROM badges_earned WHERE user_id=?", (user["id"],))}
     out = []
-    for bid, title, desc, icon, _ in BADGES:
+    for bid, title, desc, icon, _ in BADGES + [b for b in comunidade.BADGES if b[0] in got or comunidade.acesso(user).get("tem")]:
         out.append({"id": bid, "title": title, "desc": desc, "icon": icon, "earned": got.get(bid)})
     for cid in [int(k.split(":")[1]) for k in got if k.startswith("curso:")]:
         c = db.one("SELECT title FROM courses WHERE id=?", (cid,))
@@ -190,7 +191,8 @@ def catalog(user, s=None):
 def xp_info(user, s):
     if not s:
         return {"xp": 0, "nivel": 1, "base": 0, "prox": 150, "pct": 0}
-    xp = s["aulas"] * 10 + len(s["cursos_concluidos"]) * 100 + s["mentorias"] * 50 + s["certificados"] * 50 + min(s["sequencia"], 30) * 5
+    xp = s["aulas"] * 10 + len(s["cursos_concluidos"]) * 100 + s["mentorias"] * 50 + s["certificados"] * 50 + min(s["sequencia"], 30) * 5 \
+        + s.get("comunidade_vistos", 0) * comunidade.XP_ITEM + s.get("comunidade_meses_completos", 0) * 100
     nivel = 1 + xp // 150
     base = (nivel - 1) * 150
     return {"xp": xp, "nivel": nivel, "base": base, "prox": base + 150, "pct": round(100 * (xp - base) / 150)}
@@ -877,6 +879,15 @@ def fmt_cpf(d):
     return f"{d[:3]}.{d[3:6]}.{d[6:9]}-{d[9:]}" if len(d) == 11 else d
 
 
+def conta_recente(usr, minutos=30):
+    """Conta criada há poucos minutos e ainda sem login: a compra com bump chega pelos dois webhooks (site e área do aluno);
+    gerar outra senha aqui invalidaria a do primeiro e-mail."""
+    try:
+        return not usr.get("last_login") and core.parse(usr["created_at"]) > core.now() - timedelta(minutes=minutos)
+    except (ValueError, TypeError, KeyError):
+        return False
+
+
 def process_cakto(event, d):
     from . import ciclo
     if event in ciclo.EVENTOS:
@@ -916,7 +927,8 @@ def process_cakto(event, d):
                 nome = usr["name"]
                 if cpf and not usr["cpf"]:
                     db.x("UPDATE users SET cpf=? WHERE id=?", (cpf, uid))
-                if not usr["last_login"] and usr["must_change"]:  # nunca entrou: manda uma senha temporaria nova
+                recente = conta_recente(usr)
+                if not usr["last_login"] and usr["must_change"] and not recente:  # nunca entrou: manda uma senha temporaria nova
                     senha = senha_temporaria()
                     db.x("UPDATE users SET pw_hash=?, must_change=1 WHERE id=?", (core.hash_pw(senha), uid))
             why = f"pedido {oid}"
@@ -926,7 +938,10 @@ def process_cakto(event, d):
                 core.grant(uid, "curso", 0, "cakto_purchase", None, why)
             if mapa["support"]:
                 core.grant(uid, "suporte", 0, "cakto_purchase", None, why)
-            if mapa["plan"]:
+            renovou = False
+            if mapa["plan"] == comunidade.PLANO:
+                renovou = comunidade.ativar(uid, d, oid)
+            elif mapa["plan"]:
                 core.grant(uid, "plano", mapa["plan"], "cakto_purchase", None, why)
             db.x("INSERT OR IGNORE INTO purchases(order_id,ref,user_id,product_id,source,created_at) VALUES (?,?,?,?,?,?)",
                  (oid, str(d.get("refId") or ""), uid, str(prod.get("id") or ""), "cakto", core.iso(core.now())))
@@ -934,11 +949,23 @@ def process_cakto(event, d):
             ciclo.fechar_por_compra(email, cpf)
             ciclo.agendar_onboarding(uid, login_email, nome, ciclo.fone_wa(cust.get("phone") or cust.get("whatsapp") or ""), str(prod.get("id") or ""))
             cpf_user = cpf or (usr["cpf"] if usr else "")
-            assunto, html, texto = render_email("acesso", nome=nome.split(" ")[0], produto=limpa_nome(mapa["label"]) or "sua compra", login=login_email,
-                                                cpf_fmt=fmt_cpf(cpf_user) if cpf_user else "", senha_temporaria=senha,
-                                                link_login=f"{PUBLIC_URL}/login", link_esqueci=f"{PUBLIC_URL}/esqueci-senha")
-            notify_buyer(email, nome, str(cust.get("phone") or cust.get("whatsapp") or ""), texto, html, assunto)
+            # renovação da assinatura e conta criada há minutos (o e-mail com a senha já saiu) não recebem outro e-mail
+            if not renovou and not (usr and not senha and conta_recente(usr)):
+                assunto, html, texto = render_email("acesso", nome=nome.split(" ")[0], produto=limpa_nome(mapa["label"]) or "sua compra", login=login_email,
+                                                    cpf_fmt=fmt_cpf(cpf_user) if cpf_user else "", senha_temporaria=senha,
+                                                    link_login=f"{PUBLIC_URL}/login", link_esqueci=f"{PUBLIC_URL}/esqueci-senha")
+                notify_buyer(email, nome, str(cust.get("phone") or cust.get("whatsapp") or ""), texto, html, assunto)
+            else:
+                result = "renovado" if renovou else "liberado"
+        elif event in ("subscription_created", "subscription_renewed") and usr and mapa["plan"] == comunidade.PLANO:
+            result = "renovado" if comunidade.ativar(usr["id"], d, oid) else "liberado"
+        elif event == "subscription_canceled" and usr and mapa["plan"] == comunidade.PLANO:
+            result = comunidade.marcar(usr["id"], "cancelada")
+        elif event == "subscription_renewal_refused" and usr and mapa["plan"] == comunidade.PLANO:
+            result = comunidade.marcar(usr["id"], "atrasada")
         elif event in ("refund", "chargeback") and usr:
+            if mapa["plan"] == comunidade.PLANO:
+                comunidade.marcar(usr["id"], "estornada")
             for e in db.q("SELECT id FROM entitlements WHERE user_id=? AND source='cakto_purchase' AND status='active' AND reason LIKE ?", (usr["id"], f"%{oid}%")):
                 core.revoke(e["id"], None, f"{event} pedido {oid}")
             result = "revogado"
