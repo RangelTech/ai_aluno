@@ -56,6 +56,22 @@
   "tipo": "pacote"
  },
  {
+  "slug": "venda-sem-escapar",
+  "nome": "Venda que Não Escapa",
+  "resumo": "A IA no seu WhatsApp chamando de volta o orçamento parado, o Pix não pago e o cliente que sumiu.",
+  "mes": 2,
+  "ordem": 3,
+  "tipo": "pacote"
+ },
+ {
+  "slug": "instagram-que-vende",
+  "nome": "Instagram que Vende",
+  "resumo": "A IA que escreve os posts, responde comentário e direct e leva o seguidor até a venda.",
+  "mes": 2,
+  "ordem": 4,
+  "tipo": "pacote"
+ },
+ {
   "slug": "emissao-fiscal-ia",
   "nome": "Emissão Fiscal com IA",
   "resumo": "Emita NF-e, NFC-e e NFS-e direto na SEFAZ, sem pagar API emissora todo mês.",
@@ -77,6 +93,22 @@
   "resumo": "O painel em que a diretoria confia: um indicador, uma definição, um número certo.",
   "mes": 3,
   "ordem": 2,
+  "tipo": "pacote"
+ },
+ {
+  "slug": "caixa-sem-susto",
+  "nome": "Caixa sem Susto",
+  "resumo": "O dia do aperto no caixa semanas antes e a IA cobrando no WhatsApp, sem constranger.",
+  "mes": 3,
+  "ordem": 3,
+  "tipo": "pacote"
+ },
+ {
+  "slug": "estoque-e-compras-ia",
+  "nome": "Estoque sem Chute",
+  "resumo": "A IA que lança a nota, prevê o que vai faltar e pede cotação pelo WhatsApp.",
+  "mes": 3,
+  "ordem": 4,
   "tipo": "pacote"
  },
  {
