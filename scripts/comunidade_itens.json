@@ -176,6 +176,14 @@
   "tipo": "pacote"
  },
  {
+  "slug": "trabalho-no-automatico",
+  "nome": "Trabalho no Automático",
+  "resumo": "A IA que lê o Teams, o Slack e o Google Chat por você, acha vaga todo dia e testa antes de você entregar.",
+  "mes": 5,
+  "ordem": 3,
+  "tipo": "pacote"
+ },
+ {
   "slug": "llm-proprio",
   "nome": "LLM Próprio em GPU",
   "resumo": "Seu modelo de IA aberto, na sua placa, com números de verdade antes de gastar.",
